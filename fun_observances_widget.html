@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Today's Fun Observances</title>
+  <style>
+    :root {
+      --bg1: #f7fbff;
+      --bg2: #eef7f1;
+      --card: rgba(255,255,255,0.88);
+      --text: #17324d;
+      --muted: #55738f;
+      --accent: #2a74b8;
+      --accent2: #2f9c67;
+      --shadow: 0 10px 30px rgba(25, 60, 100, 0.08);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    body {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .wrap {
+      width: 100%;
+      height: 100%;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .date {
+      font-size: clamp(16px, 1.5vw, 22px);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: clamp(14px, 1.2vw, 18px);
+      line-height: 1.35;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(42, 116, 184, 0.08);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      width: fit-content;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.9;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(42, 116, 184, 0.08);
+      box-shadow: 0 8px 18px rgba(30, 60, 90, 0.05);
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .badge {
+      align-self: flex-start;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: white;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 999px;
+      padding: 7px 10px;
+    }
+
+    .name {
+      font-size: clamp(22px, 2vw, 32px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tiny-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .empty {
+      background: rgba(255,255,255,0.7);
+      border: 1px dashed rgba(42, 116, 184, 0.2);
+      border-radius: 18px;
+      padding: 18px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 8px; }
+      .wrap { padding: 14px; border-radius: 18px; }
+      .grid { grid-template-columns: 1fr; }
+      .card { min-height: unset; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="title">Today's Fun Observances</div>
+        <div class="date" id="dateLine"></div>
+      </div>
+      <div class="status" id="status"><span class="dot"></span><span>Loading today's celebrations…</span></div>
+    </div>
+
+    <div class="sub">A clean classroom display for novelty days and observances. No cookie banner, no clutter, just today's list.</div>
+
+    <div class="grid" id="cards"></div>
+
+    <div class="footer">
+      <div id="footnote">Source: public observance listings.</div>
+      <a class="tiny-link" href="https://www.daysoftheyear.com/today/" target="_blank" rel="noopener noreferrer">Open source page</a>
+    </div>
+  </div>
+
+  <script>
+    const dateLine = document.getElementById('dateLine');
+    const statusEl = document.getElementById('status');
+    const cardsEl = document.getElementById('cards');
+    const footnote = document.getElementById('footnote');
+
+    const today = new Date();
+    dateLine.textContent = today.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function setStatus(text, tone = 'info') {
+      const tones = {
+        info: { bg: 'rgba(42, 116, 184, 0.08)', color: '#2a74b8' },
+        good: { bg: 'rgba(47, 156, 103, 0.1)', color: '#2f9c67' },
+        warn: { bg: 'rgba(196, 123, 0, 0.12)', color: '#9a6200' }
+      };
+      const t = tones[tone] || tones.info;
+      statusEl.style.background = t.bg;
+      statusEl.style.color = t.color;
+      statusEl.innerHTML = `<span class="dot"></span><span>${escapeHtml(text)}</span>`;
+    }
+
+    function renderObservances(items) {
+      if (!items || !items.length) {
+        cardsEl.innerHTML = `
+          <div class="empty">
+            I couldn't load today's fun observances right now. You can still open the source page using the link below.
+          </div>
+        `;
+        return;
+      }
+
+      cardsEl.innerHTML = items.map((item, idx) => `
+        <div class="card">
+          <div class="badge">#${idx + 1}</div>
+          <div class="name">${escapeHtml(item)}</div>
+        </div>
+      `).join('');
+    }
+
+    function cleanName(s) {
+      return s
+        .replace(/&amp;/g, '&')
+        .replace(/&#8217;/g, "'")
+        .replace(/&#038;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/<[^>]*>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function unique(arr) {
+      return [...new Set(arr.filter(Boolean))];
+    }
+
+    function extractFromDaysOfYear(html) {
+      const items = [];
+      const headingIndex = html.search(/National days and holidays today/i);
+      let segment = headingIndex >= 0 ? html.slice(headingIndex, headingIndex + 50000) : html;
+
+      const patterns = [
+        /###\s+([^\n#][^\n]{2,120})/g,
+        /<h3[^>]*>(.*?)<\/h3>/gi,
+        /<h2[^>]*>(.*?)<\/h2>/gi
+      ];
+
+      for (const pattern of patterns) {
+        let m;
+        while ((m = pattern.exec(segment)) !== null) {
+          const name = cleanName(m[1]);
+          if (
+            name &&
+            name.length > 3 &&
+            name.length < 100 &&
+            !/National days and holidays today/i.test(name) &&
+            !/^What is today\??$/i.test(name) &&
+            !/^\d+ total$/i.test(name) &&
+            !/^\d+ [A-Z]{3}/.test(name)
+          ) {
+            items.push(name);
+          }
+        }
+      }
+
+      return unique(items).slice(0, 18);
+    }
+
+    async function fetchText(url) {
+      const proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+      const res = await fetch(proxy, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Fetch failed');
+      return await res.text();
+    }
+
+    async function loadObservances() {
+      try {
+        const html = await fetchText('https://www.daysoftheyear.com/today/');
+        const items = extractFromDaysOfYear(html);
+
+        if (!items.length) throw new Error('No observances parsed');
+
+        renderObservances(items);
+        setStatus(`Showing ${items.length} observances for today`, 'good');
+        footnote.textContent = 'Source: Days Of The Year via public web fetch.';
+      } catch (err) {
+        renderObservances([]);
+        setStatus('Could not load live observances', 'warn');
+        footnote.textContent = 'Live source unavailable right now.';
+      }
+    }
+
+    loadObservances();
+  </script>
+</body>
+</html>
